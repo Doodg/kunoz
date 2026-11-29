@@ -18,6 +18,15 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zlaeztg91q");
+</script>
+<!-- End Microsoft Clarity -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بوكس كنوز سيناء – بوكسات كنوز الفيروز</title>
@@ -99,6 +108,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     </div>
     <div class="pdp-save-pill" id="pdpSavePill">وفّر 150 جنيه</div>
     <p class="pdp-delivery-note">التوصيل مجاني</p>
+    <p class="pdp-total-note" id="pdpTotalNote">الإجمالي شامل الشحن: <strong id="pdpTotalValue">—</strong></p>
     <br>
 
     <ul class="pdp-includes">
@@ -202,10 +212,20 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   };
   let qty = 1;
 
+  function updateTotalWithShipping() {
+    const subtotal = PRODUCT.unitPrice * qty;
+    const shipping = shippingFee(subtotal, 'cairo');
+    const totalEl = document.getElementById('pdpTotalValue');
+    if (totalEl) totalEl.textContent = (subtotal + (shipping || 0)).toFixed(2).replace(/\.00$/, '') + ' جنيه';
+  }
+
   function changeQty(delta) {
     qty = Math.max(1, Math.min(10, qty + delta));
     document.getElementById('qtyDisplay').textContent = qty;
+    updateTotalWithShipping();
   }
+
+  updateTotalWithShipping();
 
   function addItemToCart(buyNow) {
     const item = {
@@ -216,12 +236,12 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     const eventId = generateEventId();
     if (typeof fbq !== 'undefined') {
-      fbq('track', buyNow ? 'InitiateCheckout' : 'AddToCart', {
+      fbq('track', 'AddToCart', {
         value: PRODUCT.unitPrice * qty, currency: 'EGP',
         content_name: PRODUCT.name, content_type: 'product', num_items: qty
       }, { eventID: eventId });
     }
-    sendMetaTrackEvent(buyNow ? 'InitiateCheckout' : 'AddToCart', eventId, {
+    sendMetaTrackEvent('AddToCart', eventId, {
       value: PRODUCT.unitPrice * qty, currency: 'EGP', contentIds: [PRODUCT.id]
     });
 

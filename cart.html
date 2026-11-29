@@ -18,6 +18,15 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zlaeztg91q");
+</script>
+<!-- End Microsoft Clarity -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>السلة والدفع – كنوز الفيروز</title>
@@ -232,6 +241,21 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
   renderCart();
 
+  // InitiateCheckout يتبعت مرة واحدة بس هنا، لحظة ما صفحة السلة/الدفع تفتح —
+  // مش لما العميل يضغط "تأكيد الطلب" (ده Purchase بس). بيتبعت من المتصفح (pixel)
+  // ومن السيرفر (CAPI عبر track_event) بنفس الـ event_id، عشان Meta تعتبرهم حدث واحد.
+  (function fireInitiateCheckoutOnce() {
+    const cart = getCart();
+    if (!cart.length) return;
+    const icEventId = generateEventId();
+    const icValue = cartSubtotal();
+    const icContentIds = cart.map(i => i.id).filter(Boolean);
+    if (typeof fbq !== 'undefined') {
+      fbq('track', 'InitiateCheckout', { value: icValue, currency: 'EGP', num_items: cartCount(), content_type: 'product' }, { eventID: icEventId });
+    }
+    sendMetaTrackEvent('InitiateCheckout', icEventId, { value: icValue, currency: 'EGP', contentIds: icContentIds });
+  })();
+
   const __pageLoadedAt = Date.now();
   let isSubmitting = false;
 
@@ -306,9 +330,6 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const govText = document.getElementById('fgov').selectedOptions[0].text;
 
     const contentIds = cart.map(i => i.id).filter(Boolean);
-    if (typeof fbq !== 'undefined') {
-      fbq('track', 'InitiateCheckout', { value: total, currency: 'EGP', num_items: cartCount(), content_type: 'product' }, { eventID: String(orderId) });
-    }
 
     const itemsText = cart.map(i => {
       const opts = Object.values(i.options || {}).filter(Boolean).join('، ');

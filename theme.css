@@ -399,6 +399,10 @@ nav {
 /* ---------- Delivery fee line under PDP price ---------- */
 .pdp-delivery-note { font-size: 0.85rem; color: rgba(243,240,232,0.6); margin: 6px 0 14px; }
 
+/* ---------- Final price (incl. shipping) under PDP price ---------- */
+.pdp-total-note { font-size: 0.92rem; font-weight: 700; color: var(--text-dark); margin: -8px 0 14px; }
+.pdp-total-note strong { color: var(--olive); }
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--black); color: rgba(243,240,232,0.55); text-align: center; padding: 40px 24px 30px; }
 .site-footer .footer-logo { font-family: 'Aref Ruqaa', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 14px; }
