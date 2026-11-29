@@ -165,6 +165,8 @@
       fetch(CAPI_ENDPOINT, {
         method: 'POST',
         mode: 'no-cors',
+        keepalive: true, // الطلب ده غالباً بيتبعت لحظة التنقل لصفحة تانية (زي "اطلب الآن")؛
+        // من غير keepalive المتصفح بيلغي الطلب نص السكة لما الصفحة تتغيّر قبل ما يخلص.
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(Object.assign({
           token: CAPI_TOKEN,
