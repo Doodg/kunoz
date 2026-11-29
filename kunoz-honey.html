@@ -359,7 +359,9 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     });
 
     if (buyNow) {
-      window.location.href = 'cart.html';
+      // بنأخر التنقل شوية عشان نضمن إن حدث AddToCart (pixel + fetch للسيرفر) يطلع
+      // فعلاً قبل ما المتصفح يلغيه بسبب تغيير الصفحة فوراً.
+      setTimeout(function () { window.location.href = 'cart.html'; }, 300);
     } else {
       showCartToast('تمت الإضافة للسلة ✓', true);
     }
