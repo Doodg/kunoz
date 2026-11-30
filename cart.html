@@ -54,7 +54,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 <script src="cart.js"></script>
 <script src="theme.js"></script>
 </head>
-<body>
+<body class="has-pdp-sticky">
 
 <div class="top-fixed">
   <div class="announce-bar">منتجات من سيناء — توصيل القاهرة والجيزة · الدفع عند الاستلام</div>
@@ -108,7 +108,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       </div>
       <div class="form-group">
         <label>رقم الهاتف</label>
-        <input type="tel" id="fphone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" required>
+        <input type="tel" id="fphone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" maxlength="17" required>
         <div class="field-error-msg" id="fphone-error">تأكد من رقم الهاتف (11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015)</div>
       </div>
       <div class="form-group">
@@ -154,38 +154,60 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </div>
   <p class="footer-copy">كنوز الفيروز 2026 — <a href="https://wa.me/201042030926">واتساب</a></p>
 </footer>
+<div class="pdp-sticky-bar" id="cartStickyBar">
+  <div class="pdp-sticky-info">
+    <span class="pdp-sticky-name">الإجمالي</span>
+    <span class="pdp-sticky-price" id="cartStickyTotal">—</span>
+  </div>
+  <button class="btn btn-gold" id="stickySubmitBtn" onclick="submitCheckout()">تأكيد الطلب</button>
+</div>
 
 <script>
   function renderCart() {
+    // بيصحح أي حالة غير صحيحة (هدية من غير بندها المدفوع، أو بكمية أكبر من
+    // المسموح) قبل ما نعرض السلة أو نحسب الإجمالي — شوف الشرح في cart.js.
+    enforceOfferRules();
+
     const cart = getCart();
     const itemsEl = document.getElementById('cartItems');
     const emptyEl = document.getElementById('cartEmpty');
     const contentEl = document.getElementById('cartContent');
+    const stickyBarEl = document.getElementById('cartStickyBar');
 
     if (cart.length === 0) {
       emptyEl.style.display = 'block';
       contentEl.style.display = 'none';
+      if (stickyBarEl) stickyBarEl.style.display = 'none';
       return;
     }
     emptyEl.style.display = 'none';
     contentEl.style.display = 'block';
+    if (stickyBarEl) stickyBarEl.style.display = '';
 
     itemsEl.innerHTML = cart.map((item, i) => {
       const optsText = Object.values(item.options || {}).filter(Boolean).join(' · ');
+      // بند الهدية مقفول: من غير أزرار تغيير كمية أو حذف، عشان محدش يقدر ياخد
+      // الهدية لوحدها من غير البند المدفوع اللي بتيجي معاه (شوف enforceOfferRules).
+      const qtyControls = item.isGift
+        ? `<div class="cart-item-qty cart-item-qty-locked"><span>${item.qty}</span></div>`
+        : `<div class="cart-item-qty">
+             <button type="button" onclick="changeQty(${i}, -1)" aria-label="تقليل الكمية">−</button>
+             <span>${item.qty}</span>
+             <button type="button" onclick="changeQty(${i}, 1)" aria-label="زيادة الكمية">+</button>
+           </div>`;
+      const removeBtn = item.isGift ? '' : `<button type="button" class="cart-item-remove" onclick="removeItem(${i})" aria-label="حذف من السلة">✕</button>`;
+      const giftBadge = item.isGift ? `<div class="cart-item-gift-badge">🎁 هدية مرتبطة بالعرض — مش بتتحذف لوحدها</div>` : '';
       return `
         <div class="cart-item">
           <div class="cart-item-info">
             <div class="cart-item-name">${item.name}</div>
             ${optsText ? `<div class="cart-item-opts">${optsText}</div>` : ''}
+            ${giftBadge}
             <div class="cart-item-price">${formatEGP(item.unitPrice)} / وحدة</div>
           </div>
-          <div class="cart-item-qty">
-            <button type="button" onclick="changeQty(${i}, -1)" aria-label="تقليل الكمية">−</button>
-            <span>${item.qty}</span>
-            <button type="button" onclick="changeQty(${i}, 1)" aria-label="زيادة الكمية">+</button>
-          </div>
+          ${qtyControls}
           <div class="cart-item-subtotal">${formatEGP(item.unitPrice * item.qty)}</div>
-          <button type="button" class="cart-item-remove" onclick="removeItem(${i})" aria-label="حذف من السلة">✕</button>
+          ${removeBtn}
         </div>
       `;
     }).join('');
@@ -195,6 +217,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
   function changeQty(index, delta) {
     const cart = getCart();
+    if (!cart[index] || cart[index].isGift) return; // بند الهدية مقفول
     const newQty = cart[index].qty + delta;
     if (newQty < 1) { removeItem(index); return; }
     updateCartQty(index, newQty);
@@ -202,6 +225,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   }
 
   function removeItem(index) {
+    const cart = getCart();
+    if (!cart[index] || cart[index].isGift) return; // بند الهدية مقفول
     removeFromCart(index);
     renderCart();
   }
@@ -214,6 +239,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const shippingEl = document.getElementById('cartShippingDisplay');
     const totalEl = document.getElementById('cartTotalDisplay');
     const note = document.getElementById('shippingNote');
+    const stickyTotalEl = document.getElementById('cartStickyTotal');
 
     // قبل ما العميل يختار محافظته، بنفترض القاهرة/الجيزة (نفس رسوم الشحن) عشان
     // نعرض نفس الإجمالي التقديري اللي ظهرله في صفحة المنتج من غير ما نخليه يحس
@@ -222,6 +248,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (shipping === null) {
       shippingEl.textContent = 'غير متاح';
       totalEl.textContent = formatEGP(subtotal);
+      if (stickyTotalEl) stickyTotalEl.textContent = formatEGP(subtotal);
       note.textContent = 'للأسف التوصيل متاح للقاهرة والجيزة بس حالياً';
       return;
     }
@@ -229,6 +256,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const total = subtotal + shipping;
     shippingEl.textContent = shipping === 0 ? 'مجاني' : formatEGP(shipping);
     totalEl.textContent = formatEGP(total);
+    if (stickyTotalEl) stickyTotalEl.textContent = formatEGP(total);
     note.textContent = shipping === 0
       ? 'شحن مجاني للطلبات 1000 جنيه فأكتر 🎉'
       : (govCode ? '' : 'بافتراض التوصيل للقاهرة أو الجيزة — اختر محافظتك للتأكيد');
@@ -257,11 +285,18 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   const __pageLoadedAt = Date.now();
   let isSubmitting = false;
 
+  // بتحدّث زرار "تأكيد الطلب" العادي والزرار الثابت تحت الشاشة (موبايل) مع بعض،
+  // عشان الاتنين يفضلوا متزامنين أياً كان العميل ضغط على أنهي واحد فيهم.
+  function setSubmitButtonsState(disabled, text) {
+    [document.getElementById('submitBtn'), document.getElementById('stickySubmitBtn')].forEach(btn => {
+      if (btn) { btn.disabled = disabled; btn.textContent = text; }
+    });
+  }
+
   window.addEventListener('pageshow', function (event) {
     if (event.persisted) {
       isSubmitting = false;
-      const btn = document.getElementById('submitBtn');
-      if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الطلب'; }
+      setSubmitButtonsState(false, 'تأكيد الطلب');
       renderCart();
     }
   });
@@ -272,6 +307,17 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     return str.replace(/[٠-٩۰-۹]/g, d => arabicMap[d] || persianMap[d] || d);
   }
 
+  // بتقبل الرقم بأي صيغة (01Xxxxxxxxx، +20 1Xxxxxxxxx، 0020 1Xxxxxxxxx) وترجّعه
+  // دايماً بالصيغة المحلية 01Xxxxxxxxx (11 رقم) عشان يتسجل موحّد في الشيت ويتبعت
+  // صح لـ Meta CAPI (اللي بيحوّله هو نفسه لصيغة دولية جوه apps-script.gs).
+  function normalizeEgyptPhone(raw) {
+    let d = raw.replace(/[^0-9]/g, '');
+    if (d.startsWith('0020')) d = d.slice(4);
+    else if (d.startsWith('20') && d.length === 12) d = d.slice(2);
+    if (d.length === 10 && d[0] === '1') d = '0' + d;
+    return d;
+  }
+
   async function submitCheckout() {
     if (isSubmitting) return;
     const cart = getCart();
@@ -279,7 +325,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     isSubmitting = true;
 
     const name     = document.getElementById('fname').value.trim();
-    const phone    = toWesternDigits(document.getElementById('fphone').value.trim());
+    const phone    = normalizeEgyptPhone(toWesternDigits(document.getElementById('fphone').value.trim()));
     const govCode  = document.getElementById('fgov').value;
     const address  = document.getElementById('faddress').value.trim();
     const payment  = 'الدفع عند الاستلام';
@@ -290,8 +336,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       document.getElementById(id + '-error').classList.remove('show');
     });
 
-    const phoneClean = phone.replace(/[^0-9]/g, '');
-    const phoneValid = /^01[0-2,5]\d{8}$/.test(phoneClean);
+    const phoneValid = /^01[0-2,5]\d{8}$/.test(phone);
 
     const fields = [
       { id: 'fname',    valid: !!name },
@@ -318,8 +363,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     }
 
     hideSendError();
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+    setSubmitButtonsState(true, 'جارٍ الإرسال...');
 
     const subtotal = cartSubtotal();
     const shipping = shippingFee(subtotal, govCode);
@@ -354,6 +398,10 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       timestamp: new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }),
       orderId,
       items: itemsText,
+      // نسخة بنيوية (مش نص) من بنود السلة، عشان السيرفر يقدر يعيد حساب السعر
+      // من كتالوج الأسعار بتاعه ويتأكد إنه مطابق للمتوقع، مش يصدّق أي رقم
+      // جايله من المتصفح على عينه — شوف validateOrderPricing في apps-script.gs.
+      cartItems: cart,
       numItems: cartCount(),
       subtotal,
       shipping: shipping === null ? 'هيتم تحديدها لاحقاً' : shipping,
@@ -384,7 +432,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     reportFailure(orderPayload, result.reason || 'unknown');
     showSendError(waMessage);
-    btn.disabled = false; btn.textContent = 'تأكيد الطلب';
+    setSubmitButtonsState(false, 'تأكيد الطلب');
     isSubmitting = false;
   }
 

@@ -252,18 +252,20 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     addToCart({
       category: 'honey', name: HONEY_NAMES[t1], id: HONEY_IDS[t1], unitPrice: HONEY_PRICES_1KG[t1], qty: qty,
-      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }
+      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }, offerId: PRODUCT.id
     });
     addToCart({
       category: 'honey', name: HONEY_NAMES[t2], id: HONEY_IDS[t2], unitPrice: HONEY_PRICES_1KG[t2], qty: qty,
-      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }
+      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }, offerId: PRODUCT.id
     });
     // بند الهدية (عسل الموالح ثابت): سطر منفصل بسعر صفر جنيه، اسمه بادئ بـ"هدية:"
     // عمداً عشان ميتلخبطش أبداً مع سطر عسل مدفوع من نفس النوع لو العميل اختار
-    // عسل الموالح كواحد من الكيلوين المدفوعين كذلك.
+    // عسل الموالح كواحد من الكيلوين المدفوعين كذلك. isGift + offerId بيخلّوا
+    // enforceOfferRules (في cart.js) يقفل السطر ده ويقصّه/يشيله تلقائي لو
+    // الكيلوين المدفوعين مكملوش (نسبة العرض 2:1 مسجلة في OFFER_GIFT_RATIOS).
     addToCart({
       category: 'honey', name: 'هدية: ' + HONEY_NAMES[FREE_HONEY_TYPE], id: HONEY_IDS[FREE_HONEY_TYPE], unitPrice: 0, qty: qty,
-      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }
+      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }, offerId: PRODUCT.id, isGift: true
     });
 
     const eventId = generateEventId();
