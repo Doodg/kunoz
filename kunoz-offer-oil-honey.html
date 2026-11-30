@@ -214,14 +214,16 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   function addItemToCart(buyNow) {
     addToCart({
       category: 'oil', name: 'زيت زيتون بكر', id: 'olive-oil', unitPrice: PRODUCT.unitPrice, qty: qty,
-      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }
+      options: { 'الوزن': '1 كيلو', 'العرض': OFFER_LABEL }, offerId: PRODUCT.id
     });
     // بند الهدية (عسل الموالح ثابت): سطر منفصل في السلة وفي صف الطلب بسعر صفر
     // جنيه، عشان فريق التشغيل يشوفه بوضوح وقت التعبئة. اسمه بادئ بـ"هدية:" عمداً
     // عشان لا يتلخبط أبداً مع سطر عسل مدفوع من نفس النوع لو العميل عنده طلب تاني.
+    // isGift + offerId بيخلّوا enforceOfferRules (في cart.js) يقفل السطر ده ويشيله
+    // تلقائي لو البند المدفوع اتشال أو قلّت كميته.
     addToCart({
       category: 'honey', name: 'هدية: ' + HONEY_NAMES[FREE_HONEY_TYPE], id: HONEY_IDS[FREE_HONEY_TYPE], unitPrice: 0, qty: qty,
-      options: { 'الوزن': 'نص كيلو', 'العرض': OFFER_LABEL }
+      options: { 'الوزن': 'نص كيلو', 'العرض': OFFER_LABEL }, offerId: PRODUCT.id, isGift: true
     });
 
     const eventId = generateEventId();

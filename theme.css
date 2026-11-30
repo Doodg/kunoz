@@ -347,6 +347,9 @@ nav {
 .cart-item-qty { display: flex; align-items: center; gap: 0; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; }
 .cart-item-qty button { width: 32px; height: 32px; font-weight: 800; background: var(--cream-alt); }
 .cart-item-qty span { width: 32px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+.cart-item-qty-locked { border-color: transparent; justify-content: center; }
+.cart-item-qty-locked span { width: auto; padding: 0 6px; color: var(--text-faint); }
+.cart-item-gift-badge { font-size: 0.74rem; color: var(--gold-dim); font-weight: 700; margin-top: 3px; }
 .cart-item-subtotal { font-weight: 800; color: var(--olive); min-width: 80px; text-align: left; }
 .cart-item-remove { width: 30px; height: 30px; border-radius: 50%; color: var(--red); font-size: 1rem; }
 .cart-item-remove:hover { background: rgba(179,57,42,0.1); }

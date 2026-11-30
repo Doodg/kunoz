@@ -43,6 +43,45 @@
     return cart;
   }
 
+  // نسبة الكمية المدفوعة للهدية لكل عرض (قد كام وحدة مدفوعة تستاهل وحدة هدية
+  // واحدة). لازم تتزوّد هنا لو اتضاف عرض هدية جديد.
+  const OFFER_GIFT_RATIOS = {
+    'offer-oil-honey': 1,     // كيلو زيت مدفوع = نص كيلو عسل هدية (نفس الـ qty)
+    'offer-honey-2plus1': 2   // 2 كيلو عسل مدفوع = 1 كيلو عسل هدية
+  };
+
+  // بنود الهدية (offer pages بتحطلها item.isGift = true وitem.offerId) لازم
+  // تفضل مربوطة بالبنود المدفوعة اللي جابتها بنفس نسبة العرض: لو البند المدفوع
+  // اتشال، الهدية تتشال معاه؛ لو الكمية قلّت تحت النسبة المطلوبة، الهدية تتقص
+  // لنفس القد المسموح. بنادي الدالة دي من renderCart() في كل مرة، عشان أي
+  // تلاعب (تغيير كمية/حذف) يتصحح فوراً قبل ما المستخدم يقدر يبعت الطلب بحالة
+  // غير صحيحة (هدية من غير شرطها الكامل).
+  function enforceOfferRules() {
+    let cart = getCart();
+    const originalLength = cart.length;
+    let changed = false;
+    const offerIds = [...new Set(cart.filter(i => i.offerId).map(i => i.offerId))];
+    offerIds.forEach(offerId => {
+      const totalPaidQty = cart
+        .filter(i => i.offerId === offerId && !i.isGift)
+        .reduce((sum, i) => sum + i.qty, 0);
+      const ratio = OFFER_GIFT_RATIOS[offerId] || 1;
+      const maxAllowedGiftQty = Math.floor(totalPaidQty / ratio);
+      cart.forEach(i => {
+        if (i.offerId === offerId && i.isGift && i.qty > maxAllowedGiftQty) {
+          i.qty = maxAllowedGiftQty;
+          changed = true;
+        }
+      });
+    });
+    cart = cart.filter(i => !(i.isGift && i.qty <= 0));
+    if (changed || cart.length !== originalLength) {
+      saveCart(cart);
+      changed = true;
+    }
+    return changed;
+  }
+
   function removeFromCart(index) {
     const cart = getCart();
     cart.splice(index, 1);
@@ -188,6 +227,7 @@
   window.getCart = getCart;
   window.addToCart = addToCart;
   window.removeFromCart = removeFromCart;
+  window.enforceOfferRules = enforceOfferRules;
   window.updateCartQty = updateCartQty;
   window.clearCart = clearCart;
   window.cartCount = cartCount;
