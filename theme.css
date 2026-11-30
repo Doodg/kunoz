@@ -167,6 +167,27 @@ nav {
 .product-card-price .old { font-size: 0.86rem; color: var(--text-faint); text-decoration: line-through; }
 .product-card-price .from { font-size: 0.8rem; color: var(--text-faint); }
 
+/* ---------- Bundles auto-scrolling row (homepage) ---------- */
+/* الصف بيتحرك لوحده عرضياً من غير تدخل المستخدم عشان يشوف كل العروض والبوكسات
+   في نفس الصف من غير ما يحتاج يعمل scroll يدوي. المحتوى متكرر مرتين جوه الـ
+   track (شوف التعليق في index.html) عشان الحركة تلف من غير قطعة واضحة، وبتقف
+   لو المستخدم مرّر الماوس عليها أو لمسها عشان يقدر يضغط على الكارت اللي يعجبه. */
+.bundles-marquee-wrap { overflow: hidden; }
+.bundles-marquee-track {
+  display: flex; gap: 24px; width: max-content;
+  animation: bundlesMarquee 34s linear infinite;
+}
+.bundles-marquee-wrap:hover .bundles-marquee-track,
+.bundles-marquee-track:focus-within { animation-play-state: paused; }
+.bundles-marquee-track .product-card { flex: 0 0 260px; }
+@keyframes bundlesMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (max-width: 600px) {
+  .bundles-marquee-track .product-card { flex: 0 0 210px; }
+}
+
 /* ---------- Guarantee badge ---------- */
 .guarantee-badge {
   width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
