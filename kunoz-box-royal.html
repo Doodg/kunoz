@@ -86,7 +86,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </nav>
   <div class="nav-links">
     <a href="index.html">الرئيسية</a>
-    <a href="kunoz-boxes.html" class="active">بوكسات</a>
+    <a href="kunoz-boxes.html" class="active">عروض</a>
     <a href="kunoz-olive-oil.html">زيت الزيتون</a>
     <a href="kunoz-honey.html">عسل حبة البركة</a>
     <a href="kunoz-honey-mawalih.html">عسل الموالح</a>
@@ -107,9 +107,6 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <span class="pdp-price" id="pdpPrice">770 جنيه</span>
     </div>
     <div class="pdp-save-pill" id="pdpSavePill">وفّر 100 جنيه</div>
-    <p class="pdp-delivery-note">+ توصيل 70 ج للقاهرة والجيزة · التوصيل مجاني للطلبات فوق 1000 ج</p>
-    <p class="pdp-total-note" id="pdpTotalNote">الإجمالي شامل الشحن: <strong id="pdpTotalValue">—</strong></p>
-    <br>
 
     <ul class="pdp-includes">
       <li>كيلو زيت زيتون بكر ممتاز</li><li>نص كيلو عسل حبة البركة</li>
@@ -212,20 +209,11 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   };
   let qty = 1;
 
-  function updateTotalWithShipping() {
-    const subtotal = PRODUCT.unitPrice * qty;
-    const shipping = shippingFee(subtotal, 'cairo');
-    const totalEl = document.getElementById('pdpTotalValue');
-    if (totalEl) totalEl.textContent = (subtotal + (shipping || 0)).toFixed(2).replace(/\.00$/, '') + ' جنيه';
-  }
-
   function changeQty(delta) {
     qty = Math.max(1, Math.min(10, qty + delta));
     document.getElementById('qtyDisplay').textContent = qty;
-    updateTotalWithShipping();
   }
 
-  updateTotalWithShipping();
 
   function addItemToCart(buyNow) {
     const item = {

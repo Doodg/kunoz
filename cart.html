@@ -215,14 +215,10 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const totalEl = document.getElementById('cartTotalDisplay');
     const note = document.getElementById('shippingNote');
 
-    if (!govCode) {
-      shippingEl.textContent = '—';
-      totalEl.textContent = formatEGP(subtotal);
-      note.textContent = subtotal > 0 ? 'اختر المحافظة عشان تعرف رسوم الشحن' : '';
-      return;
-    }
-
-    const shipping = shippingFee(subtotal, govCode);
+    // قبل ما العميل يختار محافظته، بنفترض القاهرة/الجيزة (نفس رسوم الشحن) عشان
+    // نعرض نفس الإجمالي التقديري اللي ظهرله في صفحة المنتج من غير ما نخليه يحس
+    // إن السعر اختلف لما فتح السلة.
+    const shipping = shippingFee(subtotal, govCode || 'cairo');
     if (shipping === null) {
       shippingEl.textContent = 'غير متاح';
       totalEl.textContent = formatEGP(subtotal);
@@ -233,7 +229,9 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const total = subtotal + shipping;
     shippingEl.textContent = shipping === 0 ? 'مجاني' : formatEGP(shipping);
     totalEl.textContent = formatEGP(total);
-    note.textContent = shipping === 0 ? 'شحن مجاني للطلبات 1000 جنيه فأكتر 🎉' : '';
+    note.textContent = shipping === 0
+      ? 'شحن مجاني للطلبات 1000 جنيه فأكتر 🎉'
+      : (govCode ? '' : 'بافتراض التوصيل للقاهرة أو الجيزة — اختر محافظتك للتأكيد');
   }
 
   const govSelect = document.getElementById('fgov');
