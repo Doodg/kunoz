@@ -424,7 +424,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     if (result.ok) {
       clearPendingOrder(orderId);
-      sessionStorage.setItem('lastOrder', JSON.stringify({ id: result.orderId || orderId, items: cart, subtotal, shipping, total }));
+      sessionStorage.setItem('lastOrder', JSON.stringify({ id: result.orderId || orderId, items: cart, subtotal, shipping, total, flagged: result.flagged }));
       clearCart();
       window.location.href = 'thank-you.html?id=' + (result.orderId || orderId);
       return;
@@ -457,7 +457,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       });
       const json = await res.json();
       if (json && json.status === 'success') {
-        return { ok: true, orderId: json.orderId };
+        return { ok: true, orderId: json.orderId, flagged: !!json.flagged };
       }
       return { ok: false, reason: 'server_rejected: ' + JSON.stringify(json) };
     } catch (e) {
@@ -547,7 +547,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
           sessionStorage.setItem('lastOrder', JSON.stringify({
             id: result.orderId || pending.payload.orderId,
             items: getCart(), subtotal: pending.payload.subtotal,
-            shipping: pending.payload.shipping, total: pending.payload.total
+            shipping: pending.payload.shipping, total: pending.payload.total,
+            flagged: result.flagged
           }));
           clearCart();
           window.location.href = 'thank-you.html?id=' + (result.orderId || pending.payload.orderId);

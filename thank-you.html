@@ -148,9 +148,20 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     if (typeof fbq !== 'undefined') {
       const numItems = order.items.reduce((sum, i) => sum + i.qty, 0);
-      fbq('track', 'Purchase', {
-        value: order.total, currency: 'EGP', content_type: 'product', num_items: numItems
-      }, { eventID: String(order.id || orderId) });
+      const eventId = String(order.id || orderId);
+      // لو السيرفر علّم الأوردر ده "محتاج مراجعة" (فحص السعر فشل)، منبعتش Purchase
+      // عادي من المتصفح برضو — القيمة ممكن تكون غلط. بنبعت PurchaseFlagged بدل
+      // منه، بنفس الـ event_id اللي السيرفر بعته بيه في doPost (apps-script.gs)
+      // عشان Meta تعتبرهم حدث واحد متطابق (pixel + CAPI)، مش حدثين منفصلين.
+      if (order.flagged) {
+        fbq('trackCustom', 'PurchaseFlagged', {
+          value: order.total, currency: 'EGP', content_type: 'product', num_items: numItems
+        }, { eventID: eventId });
+      } else {
+        fbq('track', 'Purchase', {
+          value: order.total, currency: 'EGP', content_type: 'product', num_items: numItems
+        }, { eventID: eventId });
+      }
     }
   } else {
     document.getElementById('summaryBox').style.display = 'none';
