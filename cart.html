@@ -434,17 +434,20 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     const fieldIds = ['fname', 'fphone', 'fgov', 'faddress'];
 
     let firstInvalidId = null;
+    const invalidFieldIds = [];
     fieldIds.forEach(id => {
       if (!isFieldValid(id)) {
         const el = document.getElementById(id);
         el.classList.add('error');
         document.getElementById(id + '-error').classList.add('show');
         trackCheckoutError(id);
+        invalidFieldIds.push(id);
         if (!firstInvalidId) firstInvalidId = id;
       }
     });
 
     if (firstInvalidId) {
+      reportValidationFailureOnce(invalidFieldIds);
       const el = document.getElementById(firstInvalidId);
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.focus();
@@ -591,6 +594,26 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
           name: payload.name,
           phone: payload.phone,
           total: payload.total
+        })
+      }).catch(function () {});
+    } catch (e) { /* best effort بس */ }
+  }
+
+  // بنبعت أسماء الحقول اللي فشلت (بس الأسماء، من غير أي قيم أو بيانات شخصية)
+  // لتبويب "طلبات فشلت" مرة واحدة بس في كل جلسة (أول محاولة تأكيد فيها فشل)،
+  // عشان نعرف أكتر حقل بيوقّف الناس من غير ما نغرق الشيت بصف لكل ضغطة.
+  function reportValidationFailureOnce(failedFieldIds) {
+    try {
+      if (sessionStorage.getItem('kunoz_validation_log_sent')) return;
+      sessionStorage.setItem('kunoz_validation_log_sent', '1');
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          token: ORDER_TOKEN,
+          action: 'log_validation_error',
+          fields: failedFieldIds
         })
       }).catch(function () {});
     } catch (e) { /* best effort بس */ }
