@@ -86,13 +86,20 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </div>
 
   <div id="cartContent">
-    <div class="cart-items" id="cartItems"></div>
+    <div class="order-summary-line">
+      <div class="order-summary-text" id="orderSummaryText">—</div>
+      <button type="button" class="order-summary-edit" id="orderSummaryEditBtn">تعديل</button>
+    </div>
 
-    <div class="cart-summary">
-      <div class="summary-row"><span>المجموع الفرعي</span><span id="cartSubtotalDisplay">—</span></div>
-      <div class="summary-row"><span>رسوم الشحن</span><span id="cartShippingDisplay">—</span></div>
-      <div class="summary-row total"><span>الإجمالي</span><span id="cartTotalDisplay">—</span></div>
-      <p class="shipping-note" id="shippingNote"></p>
+    <div class="cart-details" id="cartDetails" style="display:none;">
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="cart-summary">
+        <div class="summary-row"><span>المجموع الفرعي</span><span id="cartSubtotalDisplay">—</span></div>
+        <div class="summary-row"><span>رسوم الشحن</span><span id="cartShippingDisplay">—</span></div>
+        <div class="summary-row total"><span>الإجمالي</span><span id="cartTotalDisplay">—</span></div>
+        <p class="shipping-note" id="shippingNote"></p>
+      </div>
     </div>
 
     <div class="checkout-form">
@@ -231,7 +238,25 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     renderCart();
   }
 
+  // بيبني سطر وصف مختصر للطلب ("عسل حبة البركة + منتج تاني — 410 جنيه شامل
+  // التوصيل") يتعرض فوق الفورم مباشرة بدل القائمة الكاملة، عشان حقل الاسم
+  // يبقى ظاهر من غير ما العميل يحتاج يسكرول — شوف زرار "تعديل" اللي بيورّي
+  // القائمة الكاملة والتفاصيل تحته لمين حابب يراجعها.
+  function updateOrderSummaryText(cart, totalText) {
+    const el = document.getElementById('orderSummaryText');
+    if (!el || !cart.length) return;
+    const first = cart[0];
+    const firstOpts = Object.values(first.options || {}).filter(Boolean).join(' · ');
+    let label = first.name + (firstOpts ? ' (' + firstOpts + ')' : '');
+    if (cart.length > 1) {
+      const extra = cart.length - 1;
+      label += ' + ' + extra + ' ' + (extra === 1 ? 'منتج تاني' : 'منتجات تانية');
+    }
+    el.textContent = label + ' — ' + totalText;
+  }
+
   function updateSummary() {
+    const cart = getCart();
     const subtotal = cartSubtotal();
     const govCode = document.getElementById('fgov').value;
     document.getElementById('cartSubtotalDisplay').textContent = formatEGP(subtotal);
@@ -250,6 +275,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       totalEl.textContent = formatEGP(subtotal);
       if (stickyTotalEl) stickyTotalEl.textContent = formatEGP(subtotal);
       note.textContent = 'للأسف التوصيل متاح للقاهرة والجيزة بس حالياً';
+      updateOrderSummaryText(cart, formatEGP(subtotal) + ' (الشحن هيتحدد لاحقاً)');
       return;
     }
 
@@ -260,10 +286,19 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     note.textContent = shipping === 0
       ? 'شحن مجاني للطلبات 1000 جنيه فأكتر 🎉'
       : (govCode ? '' : 'بافتراض التوصيل للقاهرة أو الجيزة — اختر محافظتك للتأكيد');
+    updateOrderSummaryText(cart, formatEGP(total) + ' شامل التوصيل');
   }
 
   const govSelect = document.getElementById('fgov');
   govSelect.addEventListener('change', updateSummary);
+
+  const orderSummaryEditBtn = document.getElementById('orderSummaryEditBtn');
+  const cartDetailsEl = document.getElementById('cartDetails');
+  orderSummaryEditBtn.addEventListener('click', () => {
+    const isOpen = cartDetailsEl.style.display !== 'none';
+    cartDetailsEl.style.display = isOpen ? 'none' : 'block';
+    orderSummaryEditBtn.textContent = isOpen ? 'تعديل' : 'إخفاء';
+  });
 
   renderCart();
 
