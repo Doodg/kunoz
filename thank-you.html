@@ -117,6 +117,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </div>
 
   <div class="btn-row">
+    <a href="#" id="modifyOrderLink" class="btn btn-wa" style="display:none;">عايز تزوّد أو تعدّل طلبك؟</a>
     <a href="https://wa.me/201042030926?text=استفسار%20عن%20طلبي" class="btn btn-wa">تواصل معنا على واتساب</a>
     <a href="index.html" class="btn btn-outline">العودة للصفحة الرئيسية</a>
   </div>
@@ -124,8 +125,18 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
 <script>
   const params = new URLSearchParams(window.location.search);
-  const orderId = params.get('id') || Math.floor(100000 + Math.random()*900000);
+  const realOrderId = params.get('id');
+  const orderId = realOrderId || Math.floor(100000 + Math.random()*900000);
   document.getElementById('orderId').textContent = '#' + orderId;
+
+  // زرار "عايز تزوّد أو تعدّل طلبك؟" بيفتح واتساب برسالة فيها رقم الطلب جاهزة،
+  // عشان العميل يقدر يضيف أو يعدّل من غير ما يحتاج يفتح أوردر جديد لوحده —
+  // بيتعرض بس لو فيه رقم طلب حقيقي جاي من الـ URL (مش fallback عشوائي).
+  if (realOrderId) {
+    const modifyLink = document.getElementById('modifyOrderLink');
+    modifyLink.href = 'https://wa.me/201042030926?text=' + encodeURIComponent('تعديل طلب #' + realOrderId);
+    modifyLink.style.display = '';
+  }
 
   let order = null;
   try {
