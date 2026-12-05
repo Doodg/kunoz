@@ -149,16 +149,19 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (typeof fbq !== 'undefined') {
       const numItems = order.items.reduce((sum, i) => sum + i.qty, 0);
       const eventId = String(order.id || orderId);
-      // لو السيرفر علّم الأوردر ده "محتاج مراجعة" (فحص السعر فشل)، منبعتش Purchase
-      // عادي من المتصفح برضو — القيمة ممكن تكون غلط. بنبعت PurchaseFlagged بدل
-      // منه، بنفس الـ event_id اللي السيرفر بعته بيه في doPost (apps-script.gs)
-      // عشان Meta تعتبرهم حدث واحد متطابق (pixel + CAPI)، مش حدثين منفصلين.
+      // منبعتش Purchase حقيقي من المتصفح لحد ما الفريق يأكد الطلب في الشيت —
+      // ده بيتبعت بعدين من السيرفر (handleStatusEdit في apps-script.gs) لما حد
+      // يغيّر عمود "حالة الطلب" لـ "تم التأكيد"، عشان أوردرات وهمية/تجريبية
+      // ميتسجلوش كـ Purchase حقيقي لفيسبوك. هنا بنبعت بس حدث مخصص "OrderPlaced"
+      // (نية شراء مش مؤكدة)، أو PurchaseFlagged لو السيرفر علّم الأوردر "محتاج
+      // مراجعة" (فحص السعر فشل) — بنفس الـ event_id اللي السيرفر بعته بيه في
+      // doPost عشان Meta تعتبرهم حدث واحد متطابق (pixel + CAPI)، مش حدثين منفصلين.
       if (order.flagged) {
         fbq('trackCustom', 'PurchaseFlagged', {
           value: order.total, currency: 'EGP', content_type: 'product', num_items: numItems
         }, { eventID: eventId });
       } else {
-        fbq('track', 'Purchase', {
+        fbq('trackCustom', 'OrderPlaced', {
           value: order.total, currency: 'EGP', content_type: 'product', num_items: numItems
         }, { eventID: eventId });
       }
