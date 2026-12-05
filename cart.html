@@ -387,6 +387,12 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (el) el.classList.remove('show');
   }
 
+  // بتبعت حدث لـ Clarity بس (اسم الحقل، من غير أي بيانات شخصية) كل ما حقل
+  // يفشل في الفحص، عشان نعرف فعلاً أنهي حقل بيوقّف الناس من غير ما نخمّن.
+  function trackCheckoutError(id) {
+    if (typeof clarity !== 'undefined') clarity('event', 'checkout_error_' + id);
+  }
+
   // بتفحص حقل واحد بس (مش كل الفورم) وقت ما العميل يسيبه (blur) — عشان يشوف
   // إن الحقل ده غلط أول بأول من غير ما ينتظر لحظة الضغط على "تأكيد الطلب".
   function validateFieldOnBlur(id) {
@@ -398,6 +404,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     } else {
       el.classList.add('error');
       errEl.classList.add('show');
+      trackCheckoutError(id);
     }
   }
 
@@ -432,6 +439,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
         const el = document.getElementById(id);
         el.classList.add('error');
         document.getElementById(id + '-error').classList.add('show');
+        trackCheckoutError(id);
         if (!firstInvalidId) firstInvalidId = id;
       }
     });
@@ -508,6 +516,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     if (result.ok) {
       clearPendingOrder(orderId);
+      if (typeof clarity !== 'undefined') clarity('set', 'order_id', String(result.orderId || orderId));
       sessionStorage.setItem('lastOrder', JSON.stringify({ id: result.orderId || orderId, items: cart, subtotal, shipping, total, flagged: result.flagged }));
       clearCart();
       window.location.href = 'thank-you.html?id=' + (result.orderId || orderId);
@@ -628,6 +637,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
         const result = await sendOrderWithRetry(pending.payload);
         if (result.ok) {
           clearPendingOrder(pending.payload.orderId);
+          if (typeof clarity !== 'undefined') clarity('set', 'order_id', String(result.orderId || pending.payload.orderId));
           sessionStorage.setItem('lastOrder', JSON.stringify({
             id: result.orderId || pending.payload.orderId,
             items: getCart(), subtotal: pending.payload.subtotal,
