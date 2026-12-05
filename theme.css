@@ -415,9 +415,15 @@ nav {
 
 /* ---------- Sticky mobile order bar (product/box pages) ---------- */
 .pdp-sticky-bar { display: none; }
+.sticky-error-msg { display: none; }
 @media (max-width: 720px) {
   body.has-pdp-sticky { padding-bottom: 78px; }
   body.has-pdp-sticky .wa-float { bottom: 94px; }
+  .sticky-error-msg.show {
+    display: block; position: fixed; left: 0; right: 0; bottom: 78px; z-index: 149;
+    background: var(--red); color: #fff; text-align: center; font-size: 0.82rem; font-weight: 700;
+    padding: 7px 16px; padding-bottom: calc(7px + env(safe-area-inset-bottom));
+  }
   .pdp-sticky-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;

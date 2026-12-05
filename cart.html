@@ -161,6 +161,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </div>
   <p class="footer-copy">كنوز الفيروز 2026 — <a href="https://wa.me/201042030926">واتساب</a></p>
 </footer>
+<div class="sticky-error-msg" id="stickyErrorMsg"></div>
 <div class="pdp-sticky-bar" id="cartStickyBar">
   <div class="pdp-sticky-info">
     <span class="pdp-sticky-name">الإجمالي</span>
@@ -353,6 +354,58 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     return d;
   }
 
+  // نص مختصر يوصف كل حقل ناقص — بيتعرض فوق الزرار الثابت تحت الشاشة لما
+  // العميل يضغط "تأكيد الطلب" وفيه حقل لسه فاضي أو غلط، عشان يعرف بالظبط
+  // إيه اللي ناقص من غير ما يحتاج يدوّر على النص الأحمر تحت كل حقل.
+  const FIELD_LABELS = {
+    fname: 'الاسم الكامل',
+    fphone: 'رقم الموبايل (11 رقم، يبدأ بـ 01)',
+    fgov: 'المحافظة',
+    faddress: 'العنوان بالتفصيل'
+  };
+
+  function isFieldValid(id) {
+    if (id === 'fname') return !!document.getElementById('fname').value.trim();
+    if (id === 'fphone') {
+      const phone = normalizeEgyptPhone(toWesternDigits(document.getElementById('fphone').value.trim()));
+      return !!phone && /^01[0-2,5]\d{8}$/.test(phone);
+    }
+    if (id === 'fgov') return !!document.getElementById('fgov').value;
+    if (id === 'faddress') return !!document.getElementById('faddress').value.trim();
+    return true;
+  }
+
+  function showStickyError(text) {
+    const el = document.getElementById('stickyErrorMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+  }
+
+  function hideStickyError() {
+    const el = document.getElementById('stickyErrorMsg');
+    if (el) el.classList.remove('show');
+  }
+
+  // بتفحص حقل واحد بس (مش كل الفورم) وقت ما العميل يسيبه (blur) — عشان يشوف
+  // إن الحقل ده غلط أول بأول من غير ما ينتظر لحظة الضغط على "تأكيد الطلب".
+  function validateFieldOnBlur(id) {
+    const el = document.getElementById(id);
+    const errEl = document.getElementById(id + '-error');
+    if (isFieldValid(id)) {
+      el.classList.remove('error');
+      errEl.classList.remove('show');
+    } else {
+      el.classList.add('error');
+      errEl.classList.add('show');
+    }
+  }
+
+  ['fname', 'fphone', 'faddress'].forEach(id => {
+    document.getElementById(id).addEventListener('blur', () => validateFieldOnBlur(id));
+  });
+  document.getElementById('fgov').addEventListener('change', () => validateFieldOnBlur('fgov'));
+
   async function submitCheckout() {
     if (isSubmitting) return;
     const cart = getCart();
@@ -371,32 +424,28 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       document.getElementById(id + '-error').classList.remove('show');
     });
 
-    const phoneValid = /^01[0-2,5]\d{8}$/.test(phone);
+    const fieldIds = ['fname', 'fphone', 'fgov', 'faddress'];
 
-    const fields = [
-      { id: 'fname',    valid: !!name },
-      { id: 'fphone',   valid: !!phone && phoneValid },
-      { id: 'fgov',     valid: !!govCode },
-      { id: 'faddress', valid: !!address }
-    ];
-
-    let firstInvalid = null;
-    fields.forEach(f => {
-      if (!f.valid) {
-        const el = document.getElementById(f.id);
+    let firstInvalidId = null;
+    fieldIds.forEach(id => {
+      if (!isFieldValid(id)) {
+        const el = document.getElementById(id);
         el.classList.add('error');
-        document.getElementById(f.id + '-error').classList.add('show');
-        if (!firstInvalid) firstInvalid = el;
+        document.getElementById(id + '-error').classList.add('show');
+        if (!firstInvalidId) firstInvalidId = id;
       }
     });
 
-    if (firstInvalid) {
-      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      firstInvalid.focus();
+    if (firstInvalidId) {
+      const el = document.getElementById(firstInvalidId);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+      showStickyError('ناقص: ' + FIELD_LABELS[firstInvalidId]);
       isSubmitting = false;
       return;
     }
 
+    hideStickyError();
     hideSendError();
     setSubmitButtonsState(true, 'جارٍ الإرسال...');
 
@@ -607,10 +656,12 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     el.addEventListener('input', () => {
       el.classList.remove('error');
       document.getElementById(id + '-error').classList.remove('show');
+      hideStickyError();
     });
     el.addEventListener('change', () => {
       el.classList.remove('error');
       document.getElementById(id + '-error').classList.remove('show');
+      hideStickyError();
     });
   });
 </script>
