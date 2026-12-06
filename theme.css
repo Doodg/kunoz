@@ -382,6 +382,7 @@ nav {
 .field-error-msg { display: none; color: var(--red); font-size: 0.78rem; margin-top: 6px; }
 .field-error-msg.show { display: block; }
 .form-note { text-align: center; font-size: 0.78rem; color: var(--text-faint); margin-top: 12px; }
+.field-hint { font-size: 0.78rem; color: var(--text-faint); margin-top: 6px; }
 .payment-fixed {
   display: flex; align-items: center; gap: 10px;
   width: 100%; background: var(--cream-alt); border: 1.5px solid var(--border); border-radius: 8px;

@@ -110,7 +110,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <div class="form-group">
         <label>رقم الهاتف</label>
         <input type="tel" id="fphone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" maxlength="17" required>
-        <div class="field-error-msg" id="fphone-error">تأكد من رقم الهاتف (11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015)</div>
+        <p class="field-hint">مثال: 01012345678</p>
+        <div class="field-error-msg" id="fphone-error">تأكد من رقم الهاتف (11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015، مثال: 01012345678)</div>
       </div>
       <div class="form-group">
         <label>المحافظة</label>
@@ -349,7 +350,10 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   function normalizeEgyptPhone(raw) {
     let d = raw.replace(/[^0-9]/g, '');
     if (d.startsWith('0020')) d = d.slice(4);
-    else if (d.startsWith('20') && d.length === 12) d = d.slice(2);
+    // بيقبل "20" متبوعة بالرقم المحلي سواء العميل سابه بصفر في الأول ولا لأ —
+    // ناس كتير بتكتب "+20" وبتسيب الصفر اللي في أول الرقم المحلي (0020XXXXXXXXXX
+    // بقى 13 رقم بدل 12)، وده كان بيفشل في الفحص قبل كده.
+    else if (d.startsWith('20') && (d.length === 12 || d.length === 13)) d = d.slice(2);
     if (d.length === 10 && d[0] === '1') d = '0' + d;
     return d;
   }
@@ -368,7 +372,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (id === 'fname') return !!document.getElementById('fname').value.trim();
     if (id === 'fphone') {
       const phone = normalizeEgyptPhone(toWesternDigits(document.getElementById('fphone').value.trim()));
-      return !!phone && /^01[0-2,5]\d{8}$/.test(phone);
+      return !!phone && /^01[0125]\d{8}$/.test(phone);
     }
     if (id === 'fgov') return !!document.getElementById('fgov').value;
     if (id === 'faddress') return !!document.getElementById('faddress').value.trim();
