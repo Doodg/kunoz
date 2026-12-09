@@ -436,6 +436,13 @@ nav {
   .pdp-sticky-bar .pdp-sticky-name { font-size: 0.76rem; color: rgba(243,240,232,0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pdp-sticky-bar .pdp-sticky-price { font-size: 1.05rem; font-weight: 800; color: var(--gold); }
   .pdp-sticky-bar button { padding: 10px 22px; font-size: 0.88rem; white-space: nowrap; flex-shrink: 0; }
+
+  /* الكيبورد وهو فاتح على الموبايل بيغطي الحقل لو الشريطين دول فاضلين ظاهرين —
+     شوف focusin/focusout على .checkout-form في cart.html. */
+  body.keyboard-open .pdp-sticky-bar,
+  body.keyboard-open .sticky-error-msg.show {
+    display: none !important;
+  }
 }
 
 /* ---------- Delivery fee line under PDP price ---------- */

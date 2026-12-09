@@ -118,8 +118,10 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
         <select id="fgov">
           <option value="">اختر المحافظة</option>
           <option value="cairo">القاهرة</option><option value="giza">الجيزة</option>
+          <option value="other">محافظة أخرى</option>
         </select>
-        <div class="field-error-msg" id="fgov-error">للأسف التوصيل متاح للقاهرة والجيزة بس حالياً</div>
+        <p class="field-hint" id="govOtherNote" style="display:none;">فريقنا هيتواصل معاك لتأكيد التوصيل وتكلفة الشحن</p>
+        <div class="field-error-msg" id="fgov-error">من فضلك اختار محافظتك</div>
       </div>
       <div class="form-group">
         <label>العنوان بالتفصيل</label>
@@ -271,12 +273,19 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     // قبل ما العميل يختار محافظته، بنفترض القاهرة/الجيزة (نفس رسوم الشحن) عشان
     // نعرض نفس الإجمالي التقديري اللي ظهرله في صفحة المنتج من غير ما نخليه يحس
     // إن السعر اختلف لما فتح السلة.
+    const govOtherNoteEl = document.getElementById('govOtherNote');
+    if (govOtherNoteEl) govOtherNoteEl.style.display = govCode === 'other' ? 'block' : 'none';
+
     const shipping = shippingFee(subtotal, govCode || 'cairo');
     if (shipping === null) {
-      shippingEl.textContent = 'غير متاح';
+      // "other" (محافظة أخرى): مش بنعرف رسوم الشحن تلقائي، وبنعرض الإجمالي من غير
+      // الـ70 جنيه المعتادة — الفريق هيتواصل ويحدد الشحن يدوي بعد التأكيد.
+      shippingEl.textContent = govCode === 'other' ? 'هيتحدد بعد التواصل معاك' : 'غير متاح';
       totalEl.textContent = formatEGP(subtotal);
       if (stickyTotalEl) stickyTotalEl.textContent = formatEGP(subtotal);
-      note.textContent = 'للأسف التوصيل متاح للقاهرة والجيزة بس حالياً';
+      note.textContent = govCode === 'other'
+        ? 'فريقنا هيتواصل معاك لتأكيد التوصيل وتكلفة الشحن'
+        : 'من فضلك اختار محافظتك';
       updateOrderSummaryText(cart, formatEGP(subtotal) + ' (الشحن هيتحدد لاحقاً)');
       return;
     }
@@ -417,6 +426,24 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   });
   document.getElementById('fgov').addEventListener('change', () => validateFieldOnBlur('fgov'));
 
+  // لما الكيبورد يفتح على الموبايل، شريط "ناقص: ..." الأحمر والشريط الثابت
+  // (الإجمالي + تأكيد الطلب) تحت الشاشة بيغطوا الحقل اللي العميل بيكتب فيه —
+  // بنخفيهم طول ما فيه حقل معمول له focus، ونرجعهم تاني لما العميل يسيب الفورم
+  // كله (مش أول ما يسيب حقل واحد — عشان التنقل بين الحقول بالـ Tab ميعملش
+  // رمشة ظهور/اختفاء سريعة).
+  let keyboardHideTimeout = null;
+  const checkoutFormEl = document.querySelector('.checkout-form');
+  if (checkoutFormEl) {
+    checkoutFormEl.addEventListener('focusin', () => {
+      clearTimeout(keyboardHideTimeout);
+      document.body.classList.add('keyboard-open');
+    });
+    checkoutFormEl.addEventListener('focusout', () => {
+      clearTimeout(keyboardHideTimeout);
+      keyboardHideTimeout = setTimeout(() => document.body.classList.remove('keyboard-open'), 150);
+    });
+  }
+
   async function submitCheckout() {
     if (isSubmitting) return;
     const cart = getCart();
@@ -437,22 +464,22 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     const fieldIds = ['fname', 'fphone', 'fgov', 'faddress'];
 
+    // بنفحص كل الحقول عشان نسجّل كل اللي ناقص (invalidFieldIds)، لكن بنعلّم
+    // (حدّ أحمر + رسالة) أول حقل ناقص بس — عرض 4 رسايل حمرا مرة واحدة كان
+    // بيخوّف الزوار اللي بيضغطوا "تأكيد" من غير ما يكتبوا حاجة لسه.
     let firstInvalidId = null;
     const invalidFieldIds = [];
     fieldIds.forEach(id => {
-      if (!isFieldValid(id)) {
-        const el = document.getElementById(id);
-        el.classList.add('error');
-        document.getElementById(id + '-error').classList.add('show');
-        trackCheckoutError(id);
-        invalidFieldIds.push(id);
-        if (!firstInvalidId) firstInvalidId = id;
-      }
+      if (!isFieldValid(id)) invalidFieldIds.push(id);
     });
+    firstInvalidId = invalidFieldIds[0] || null;
 
     if (firstInvalidId) {
       reportValidationFailureOnce(invalidFieldIds);
       const el = document.getElementById(firstInvalidId);
+      el.classList.add('error');
+      document.getElementById(firstInvalidId + '-error').classList.add('show');
+      trackCheckoutError(firstInvalidId);
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.focus();
       showStickyError('ناقص: ' + FIELD_LABELS[firstInvalidId]);
@@ -505,7 +532,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       subtotal,
       shipping: shipping === null ? 'هيتم تحديدها لاحقاً' : shipping,
       total,
-      name, phone, gov: govText, address, payment,
+      name, phone, gov: govText, govCode, address, payment,
       source: getAdSource(),
       website: honeypot,
       elapsedMs: Date.now() - __pageLoadedAt,
