@@ -48,6 +48,10 @@
     });
     cart.forEach(function (item) {
       if (item.id !== 'olive-oil') return;
+      // بند الزيت جوه عرض "زيت وعسل" (offerId موجود) سعره ثابت 650 كجزء من عرض
+      // بسعر واحد، مش خاضع لخصم الزيت المؤقت — من غيرها كان بيتسعّر غلط بسعر
+      // الخصم (500) فيبقى العرض كله 570 بدل 720.
+      if (item.offerId) return;
       const label = (item.options && item.options['الوزن']) || '';
       const weightKey = reverseLabels[label];
       if (!weightKey) return;

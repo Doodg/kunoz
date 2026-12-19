@@ -96,6 +96,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
 
 <div class="pdp-wrap">
+  <div class="pdp-sale-banner" id="pdpSaleBanner" style="display:none; grid-column: 1 / -1;">عرض لمدة أسبوع فقط — الأسعار تبدأ من 200 جنيه</div>
   <div class="pdp-gallery reveal">
     <img src="images/olive-oil.webp" alt="زيت زيتون بكر - كنوز الفيروز" id="pdpImg" fetchpriority="high" width="800" height="1200">
   </div>
@@ -108,7 +109,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     </div>
     <div class="pdp-save-pill" id="pdpSavePill" style="display:none">وفّر 70 جنيه</div>
     <p class="pdp-sale-note" id="pdpSaleNote" style="display:none;">خصم لمدة أسبوع لحد <span id="pdpSaleEndDate"></span></p>
-    <p class="pdp-sale-note pdp-sale-note-muted">حموضة أقل من 1%</p>
+    <p class="pdp-sale-note pdp-sale-note-muted">حموضة أقل من 0.8%</p>
     <a href="#reviews" class="pdp-rating-link">★★★★★ <span>(5 مراجعات)</span></a>
 
     <div class="pdp-field">
@@ -301,13 +302,16 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   (function setupSaleNote() {
     const noteEl = document.getElementById('pdpSaleNote');
     const dateEl = document.getElementById('pdpSaleEndDate');
-    if (!noteEl || !dateEl) return;
-    if (OIL_SALE_ACTIVE) {
-      dateEl.textContent = formatArabicDate(new Date(window.OLIVE_OIL_SALE.saleEndsAt));
-      noteEl.style.display = '';
-    } else {
-      noteEl.style.display = 'none';
+    const bannerEl = document.getElementById('pdpSaleBanner');
+    if (noteEl && dateEl) {
+      if (OIL_SALE_ACTIVE) {
+        dateEl.textContent = formatArabicDate(new Date(window.OLIVE_OIL_SALE.saleEndsAt));
+        noteEl.style.display = '';
+      } else {
+        noteEl.style.display = 'none';
+      }
     }
+    if (bannerEl) bannerEl.style.display = OIL_SALE_ACTIVE ? '' : 'none';
   })();
 
   // بنحدّث الـ JSON-LD وقت التحميل بالسعر الصحيح دلوقتي — عشان لو العرض خلص،
