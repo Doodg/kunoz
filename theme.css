@@ -285,6 +285,8 @@ nav {
   display: inline-block; background: rgba(255,204,0,0.18); color: var(--gold-dim);
   font-size: 0.78rem; font-weight: 800; padding: 4px 12px; border-radius: 50px; margin-bottom: 18px;
 }
+.pdp-sale-note { font-size: 0.88rem; font-weight: 700; color: var(--olive); margin: 0 0 8px; }
+.pdp-sale-note.pdp-sale-note-muted { font-weight: 600; color: var(--text-soft); margin-bottom: 18px; }
 .pdp-rating-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-dark); font-size: 0.86rem; margin-bottom: 22px; }
 .pdp-field { margin-bottom: 20px; }
 .pdp-field label { display: block; font-size: 0.85rem; font-weight: 800; margin-bottom: 8px; }

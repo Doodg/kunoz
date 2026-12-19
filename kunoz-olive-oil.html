@@ -53,7 +53,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 <link href="theme.css" rel="stylesheet">
 <script src="cart.js"></script>
 <script src="theme.js"></script>
-<script type="application/ld+json">
+<script type="application/ld+json" id="productJsonLd">
 {
   "@context": "https://schema.org",
   "@type": "Product",
@@ -65,7 +65,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     "@type": "Offer",
     "url": "https://kunoz-elfayrouz.com/kunoz-olive-oil.html",
     "priceCurrency": "EGP",
-    "price": "230",
+    "price": "200",
+    "priceValidUntil": "2026-12-26",
     "availability": "https://schema.org/InStock"
   }
 }
@@ -73,7 +74,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 </head>
 <body class="has-pdp-sticky">
 <div class="top-fixed">
-  <div class="announce-bar">منتجات من سيناء — توصيل القاهرة والجيزة · الدفع عند الاستلام</div>
+  <div class="announce-bar">منتجات من سيناء — توصيل القاهرة والجيزة والإسكندرية والقليوبية والمنصورة والزقازيق وطنطا · الدفع عند الاستلام</div>
   <nav>
     <div class="nav-side"></div>
     <a href="index.html" class="nav-logo logo-font">كنوز الفيروز</a>
@@ -86,7 +87,6 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   </nav>
   <div class="nav-links">
     <a href="index.html">الرئيسية</a>
-    <a href="kunoz-boxes.html">عروض</a>
     <a href="kunoz-olive-oil.html" class="active">زيت الزيتون</a>
     <a href="kunoz-honey.html">عسل حبة البركة</a>
     <a href="kunoz-honey-mawalih.html">عسل الموالح</a>
@@ -107,6 +107,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <span class="pdp-price" id="pdpPrice">650 جنيه</span>
     </div>
     <div class="pdp-save-pill" id="pdpSavePill" style="display:none">وفّر 70 جنيه</div>
+    <p class="pdp-sale-note" id="pdpSaleNote" style="display:none;">خصم لمدة أسبوع لحد <span id="pdpSaleEndDate"></span></p>
+    <p class="pdp-sale-note pdp-sale-note-muted">حموضة أقل من 1%</p>
     <a href="#reviews" class="pdp-rating-link">★★★★★ <span>(5 مراجعات)</span></a>
 
     <div class="pdp-field">
@@ -136,7 +138,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 
     <div class="pdp-icon-row">
       <div class="pdp-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20c4-10 10-14 16-16"/><ellipse cx="9" cy="15" rx="2.2" ry="1.3" transform="rotate(-30 9 15)"/><ellipse cx="13" cy="10.5" rx="2.2" ry="1.3" transform="rotate(-30 13 10.5)"/><ellipse cx="17" cy="6.5" rx="2.2" ry="1.3" transform="rotate(-30 17 6.5)"/></svg><span>زيت الزيتون</span></div>
-      <div class="pdp-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg><span>توصيل القاهرة والجيزة</span></div>
+      <div class="pdp-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg><span>توصيل 7 محافظات</span></div>
       <div class="pdp-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg><span>ضمان استرجاع لو معجبكش</span></div>
     </div>
 
@@ -144,7 +146,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <p>زيت زيتون بكر ممتاز، معصور على البارد من مزارع سيناء، طبيعي وبدون أي إضافات.</p><p>نكهة غنية وحموضة منخفضة، مثالي للاستخدام اليومي.</p>
     </div>
     <ul class="pdp-includes">
-      <li>زيت زيتون بكر ممتاز</li><li>معصور على البارد</li><li>توصيل القاهرة والجيزة</li><li>دفع عند الاستلام</li>
+      <li>زيت زيتون بكر ممتاز</li><li>معصور على البارد</li><li>توصيل 7 محافظات</li><li>دفع عند الاستلام</li>
     </ul>
   </div>
 </div>
@@ -274,15 +276,58 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 </a>
 
 <script>
+  // الأسعار وتاريخ انتهاء الخصم مصدرهم الوحيد window.OLIVE_OIL_SALE في cart.js —
+  // شوف الملاحظة هناك. لو العرض شغال، PRODUCT.prices بتاخد أسعار الخصم وoldPrices
+  // بتاخد الأسعار العادية (عشان pdpPriceOld / pdpSavePill تظهر تلقائي زي ما هي).
+  const OIL_SALE_ACTIVE = isOliveOilSaleActive();
   const PRODUCT = {
     id: "olive-oil",
     category: "oil",
     name: "زيت زيتون بكر",
-    prices: {"1000": 650, "500": 350.0, "250": 230.0},
-    oldPrices: {},
-    weightLabels: {"1000": "1 كيلو", "500": "نص كيلو", "250": "ربع كيلو"}
+    prices: Object.assign({}, OIL_SALE_ACTIVE ? window.OLIVE_OIL_SALE.salePrices : window.OLIVE_OIL_SALE.regularPrices),
+    oldPrices: OIL_SALE_ACTIVE ? Object.assign({}, window.OLIVE_OIL_SALE.regularPrices) : {},
+    weightLabels: Object.assign({}, window.OLIVE_OIL_WEIGHT_LABELS)
   };
   let qty = 1;
+
+  // بيحوّل تاريخ انتهاء العرض لنص عربي ("26 ديسمبر") بدل ما يتكتب يدوي في الصفحة —
+  // عشان مد العرض يبقى تغيير سطر واحد بس (saleEndsAt في cart.js) من غير ما حد
+  // ينسى يعدّل النص هنا كمان.
+  function formatArabicDate(d) {
+    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return d.getDate() + ' ' + months[d.getMonth()];
+  }
+
+  (function setupSaleNote() {
+    const noteEl = document.getElementById('pdpSaleNote');
+    const dateEl = document.getElementById('pdpSaleEndDate');
+    if (!noteEl || !dateEl) return;
+    if (OIL_SALE_ACTIVE) {
+      dateEl.textContent = formatArabicDate(new Date(window.OLIVE_OIL_SALE.saleEndsAt));
+      noteEl.style.display = '';
+    } else {
+      noteEl.style.display = 'none';
+    }
+  })();
+
+  // بنحدّث الـ JSON-LD وقت التحميل بالسعر الصحيح دلوقتي — عشان لو العرض خلص،
+  // السعر يرجع للعادي وpriceValidUntil يتشال تلقائي من غير ما نحتاج نعدّل
+  // الكود التاني مرة لما الأسبوع يخلص.
+  (function updateProductJsonLd() {
+    const el = document.getElementById('productJsonLd');
+    if (!el) return;
+    try {
+      const data = JSON.parse(el.textContent);
+      const lowestPrice = Math.min.apply(null, Object.values(PRODUCT.prices));
+      data.offers.price = String(lowestPrice);
+      if (OIL_SALE_ACTIVE) {
+        data.offers.priceValidUntil = window.OLIVE_OIL_SALE.saleEndsAt.slice(0, 10);
+      } else {
+        delete data.offers.priceValidUntil;
+      }
+      el.textContent = JSON.stringify(data);
+    } catch (e) { /* JSON-LD مش حرج لعمل الصفحة، فمش بنوقف حاجة لو فشل */ }
+  })();
 
   function currentUnitPrice() {
     const w = document.getElementById('fweight').value;
@@ -313,6 +358,11 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     qty = Math.max(1, Math.min(10, qty + delta));
     document.getElementById('qtyDisplay').textContent = qty;
   }
+
+  // السعر المكتوب في الـ HTML (650 جنيه) ثابت وبيتحدّث بس لما حد يغيّر الوزن
+  // (onchange) — من غير النداء ده، زائر بيفتح الصفحة لأول مرة أثناء الخصم
+  // هيشوف السعر العادي القديم لحد ما يلمس الـ select، وده بالظبط عكس المطلوب.
+  updatePrice();
 
 
   function addItemToCart(buyNow) {

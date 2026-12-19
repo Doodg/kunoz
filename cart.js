@@ -5,15 +5,66 @@
 (function () {
   const CART_KEY = 'kunoz_cart_v1';
   window.WHATSAPP_NUMBER = '201042030926';
-  // التوصيل للقاهرة والجيزة بس. شحن مجاني للطلبات اللي إجماليها 1000 جنيه أو أكتر.
-  window.SHIPPING_FEES = { cairo: 70, giza: 70 };
+  // رسوم الشحن بالمحافظة — "محافظة أخرى" مش هنا عمداً (مالهاش رسوم تلقائية، شوف
+  // cart.html). شحن مجاني للطلبات اللي إجماليها 1000 جنيه أو أكتر لأي محافظة.
+  // نفس القيم بالظبط لازم تتسجل في apps-script.gs (SHIPPING_FEES هناك).
+  window.SHIPPING_FEES = {
+    cairo: 70, giza: 70,
+    alex: 95, qalyubia: 95, dakahlia: 95, sharqia: 95, gharbia: 95
+  };
   window.FREE_SHIPPING_THRESHOLD = 1000;
+
+  // مصدر واحد بس لأسعار زيت الزيتون وفترة الخصم المؤقت — صفحة المنتج (PRODUCT.prices)
+  // وإعادة تسعير السلة (repriceOliveOilLines_ تحت) بيقرأوا من هنا، عشان ميبقاش فيه
+  // سعرين مختلفين متخزنين في مكانين في نفس الموقع. apps-script.gs عنده نسخة منفصلة
+  // لازم تتحدّث يدوي بنفس القيم والتاريخ بالظبط (شوف الملاحظة هناك).
+  window.OLIVE_OIL_SALE = {
+    regularPrices: { "1000": 650, "500": 350, "250": 230 },
+    salePrices: { "1000": 500, "500": 300, "250": 200 },
+    // السبت 26 ديسمبر 2026 الساعة 23:59 بتوقيت القاهرة (UTC+2 طول السنة، مفيش توقيت صيفي).
+    saleEndsAt: "2026-12-26T23:59:00+02:00"
+  };
+  window.OLIVE_OIL_WEIGHT_LABELS = { "1000": "1 كيلو", "500": "نص كيلو", "250": "ربع كيلو" };
+
+  function isOliveOilSaleActive(atMs) {
+    const t = typeof atMs === 'number' ? atMs : Date.now();
+    return t <= new Date(window.OLIVE_OIL_SALE.saleEndsAt).getTime();
+  }
+
+  function oliveOilPriceFor(weightKey, atMs) {
+    const table = isOliveOilSaleActive(atMs) ? window.OLIVE_OIL_SALE.salePrices : window.OLIVE_OIL_SALE.regularPrices;
+    return table[weightKey];
+  }
+
+  // بتعيد تسعير أي بند زيت زيتون في السلة بالسعر الصحيح دلوقتي (بداية أو نهاية
+  // العرض)، عشان عميل ضاف الزيت بسعر قديم (قبل الخصم أو بعد ما خلص) ميفضلش
+  // شايل السعر القديم محفوظ في localStorage لحد الأبد. بتتنادى من getCart()
+  // نفسها (تحت) عشان تشتغل تلقائي في كل صفحة بتقرا السلة، من غير ما كل صفحة
+  // تحتاج تتذكر تناديها بنفسها.
+  function repriceOliveOilLines_(cart) {
+    const reverseLabels = {};
+    Object.keys(window.OLIVE_OIL_WEIGHT_LABELS).forEach(function (k) {
+      reverseLabels[window.OLIVE_OIL_WEIGHT_LABELS[k]] = k;
+    });
+    cart.forEach(function (item) {
+      if (item.id !== 'olive-oil') return;
+      const label = (item.options && item.options['الوزن']) || '';
+      const weightKey = reverseLabels[label];
+      if (!weightKey) return;
+      const correctPrice = oliveOilPriceFor(weightKey);
+      if (correctPrice !== undefined && item.unitPrice !== correctPrice) {
+        item.unitPrice = correctPrice;
+      }
+    });
+    return cart;
+  }
 
   function getCart() {
     try {
       const raw = localStorage.getItem(CART_KEY);
-      const cart = raw ? JSON.parse(raw) : [];
-      return Array.isArray(cart) ? cart : [];
+      let cart = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(cart)) cart = [];
+      return repriceOliveOilLines_(cart);
     } catch (e) {
       return [];
     }
@@ -220,6 +271,8 @@
     } catch (e) { /* التتبع ميعطّلش الموقع لو فشل */ }
   }
 
+  window.isOliveOilSaleActive = isOliveOilSaleActive;
+  window.oliveOilPriceFor = oliveOilPriceFor;
   window.getAdSource = getAdSource;
   window.getFbParams = getFbParams;
   window.generateEventId = generateEventId;

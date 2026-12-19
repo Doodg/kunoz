@@ -57,7 +57,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 <body class="has-pdp-sticky">
 
 <div class="top-fixed">
-  <div class="announce-bar">منتجات من سيناء — توصيل القاهرة والجيزة · الدفع عند الاستلام</div>
+  <div class="announce-bar">منتجات من سيناء — توصيل القاهرة والجيزة والإسكندرية والقليوبية والمنصورة والزقازيق وطنطا · الدفع عند الاستلام</div>
   <nav>
     <div class="nav-side"></div>
     <a href="index.html" class="nav-logo logo-font">كنوز الفيروز</a>
@@ -118,6 +118,11 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
         <select id="fgov">
           <option value="">اختر المحافظة</option>
           <option value="cairo">القاهرة</option><option value="giza">الجيزة</option>
+          <option value="alex">الإسكندرية</option>
+          <option value="qalyubia">القليوبية</option>
+          <option value="dakahlia">الدقهلية (المنصورة)</option>
+          <option value="sharqia">الشرقية (الزقازيق)</option>
+          <option value="gharbia">الغربية (طنطا)</option>
           <option value="other">محافظة أخرى</option>
         </select>
         <p class="field-hint" id="govOtherNote" style="display:none;">فريقنا هيتواصل معاك لتأكيد التوصيل وتكلفة الشحن</p>
@@ -296,7 +301,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (stickyTotalEl) stickyTotalEl.textContent = formatEGP(total);
     note.textContent = shipping === 0
       ? 'شحن مجاني للطلبات 1000 جنيه فأكتر 🎉'
-      : (govCode ? '' : 'بافتراض التوصيل للقاهرة أو الجيزة — اختر محافظتك للتأكيد');
+      : (govCode ? '' : 'اختر محافظتك لتحديد رسوم الشحن بالظبط');
     updateOrderSummaryText(cart, formatEGP(total) + ' شامل التوصيل');
   }
 
