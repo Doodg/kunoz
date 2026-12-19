@@ -229,7 +229,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <div class="product-card-info">
         <span class="product-card-tag">EXTRA VIRGIN OLIVE OIL</span>
         <h3>زيت زيتون بكر</h3>
-        <div class="product-card-price"><span class="from">من</span><span class="now">230 جنيه</span></div>
+        <div class="product-card-price"><span class="from">من</span><span class="now" id="relatedOilPrice">230 جنيه</span></div>
       </div>
     </a>
     <a href="kunoz-honey-mawalih.html" class="product-card reveal">
@@ -365,6 +365,16 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       value: vcValue, currency: 'EGP', contentIds: ["honey-nigella"]
     });
   }
+
+  // كارت "زيت زيتون بكر" في قسم "قد يعجبك أيضاً" بيعرض "من" أرخص وزن — نفس
+  // مصدر السعر الوحيد اللي صفحة الزيت نفسها بتاخد منه (window.OLIVE_OIL_SALE
+  // في cart.js)، عشان الرقم هنا ميفضلش واقف على السعر القديم وقت أي خصم.
+  (function updateRelatedOilPrice() {
+    const el = document.getElementById('relatedOilPrice');
+    if (el && typeof oliveOilPriceFor === 'function') {
+      el.textContent = oliveOilPriceFor('250') + ' جنيه';
+    }
+  })();
 </script>
 </body>
 </html>

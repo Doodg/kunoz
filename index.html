@@ -114,7 +114,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <div class="product-card-info">
         <span class="product-card-tag">EXTRA VIRGIN OLIVE OIL</span>
         <h3>زيت زيتون بكر</h3>
-        <div class="product-card-price"><span class="from">من</span><span class="now">230 جنيه</span></div>
+        <div class="product-card-price"><span class="from">من</span><span class="now" id="homeOilPrice">230 جنيه</span></div>
       </div>
     </a>
     <a href="kunoz-honey.html" class="product-card reveal">
@@ -685,6 +685,17 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
     if (atEnd) { track.scrollTo({ left: 0, behavior: 'smooth' }); }
     else { track.scrollBy({ left: 300, behavior: 'smooth' }); }
   }, 3500);
+
+  // كارت زيت الزيتون في الصفحة الرئيسية بيعرض "من" أرخص وزن (ربع كيلو) — ده
+  // كان رقم ثابت في الـ HTML ومنسي، فلما خصم الزيت بدأ فضل واقف على 230 القديم.
+  // بياخد السعر دلوقتي من نفس المصدر الوحيد (window.OLIVE_OIL_SALE في cart.js)
+  // اللي صفحة المنتج بتاخد منه، عشان الاتنين يفضلوا متطابقين دايماً.
+  (function updateHomeOilPrice() {
+    const el = document.getElementById('homeOilPrice');
+    if (el && typeof oliveOilPriceFor === 'function') {
+      el.textContent = oliveOilPriceFor('250') + ' جنيه';
+    }
+  })();
 </script>
 </body>
 </html>
