@@ -98,7 +98,7 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
 <div class="pdp-wrap">
   <div class="pdp-sale-banner" id="pdpSaleBanner" style="display:none; grid-column: 1 / -1;">عرض لمدة أسبوع فقط — الأسعار تبدأ من 200 جنيه</div>
   <div class="pdp-gallery reveal">
-    <img src="images/olive-oil.webp" alt="زيت زيتون بكر - كنوز الفيروز" id="pdpImg" fetchpriority="high" width="800" height="1200">
+    <img src="images/olive-oil-offer-product-800x1200.jpg" alt="زيت زيتون بكر - عرض لفترة محدودة - كنوز الفيروز" id="pdpImg" fetchpriority="high" width="800" height="1200">
   </div>
   <div class="pdp-info reveal">
     <div class="breadcrumb">كنوز الفيروز | زيت الزيتون</div>
@@ -293,6 +293,18 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   (function setupSaleNote() {
     const bannerEl = document.getElementById('pdpSaleBanner');
     if (bannerEl) bannerEl.style.display = OIL_SALE_ACTIVE ? '' : 'none';
+  })();
+
+  // الصورة الافتراضية في الـ HTML هي صورة العرض (فيها شارة "عرض لفترة محدودة"
+  // وختم الحموضة 0.8%) عشان العرض شغال دلوقتي — من غير فيتش إضافي وقت الخصم.
+  // بعد ما العرض يخلص، بنرجّعها للصورة الأصلية بتاعة المنتج تلقائي، بنفس تاريخ
+  // انتهاء السعر بالظبط (window.OLIVE_OIL_SALE.saleEndsAt في cart.js).
+  (function setupProductImage() {
+    const imgEl = document.getElementById('pdpImg');
+    if (imgEl && !OIL_SALE_ACTIVE) {
+      imgEl.src = 'images/olive-oil.webp';
+      imgEl.alt = 'زيت زيتون بكر - كنوز الفيروز';
+    }
   })();
 
   // بنحدّث الـ JSON-LD وقت التحميل بالسعر الصحيح دلوقتي — عشان لو العرض خلص،
