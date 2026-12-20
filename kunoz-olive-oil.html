@@ -108,7 +108,6 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
       <span class="pdp-price" id="pdpPrice">650 جنيه</span>
     </div>
     <div class="pdp-save-pill" id="pdpSavePill" style="display:none">وفّر 70 جنيه</div>
-    <p class="pdp-sale-note" id="pdpSaleNote" style="display:none;">خصم لمدة أسبوع لحد <span id="pdpSaleEndDate"></span></p>
     <p class="pdp-sale-note pdp-sale-note-muted">حموضة أقل من 0.8%</p>
     <a href="#reviews" class="pdp-rating-link">★★★★★ <span>(5 مراجعات)</span></a>
 
@@ -291,26 +290,8 @@ src="https://www.facebook.com/tr?id=1470703137971641&ev=PageView&noscript=1"
   };
   let qty = 1;
 
-  // بيحوّل تاريخ انتهاء العرض لنص عربي ("26 ديسمبر") بدل ما يتكتب يدوي في الصفحة —
-  // عشان مد العرض يبقى تغيير سطر واحد بس (saleEndsAt في cart.js) من غير ما حد
-  // ينسى يعدّل النص هنا كمان.
-  function formatArabicDate(d) {
-    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return d.getDate() + ' ' + months[d.getMonth()];
-  }
-
   (function setupSaleNote() {
-    const noteEl = document.getElementById('pdpSaleNote');
-    const dateEl = document.getElementById('pdpSaleEndDate');
     const bannerEl = document.getElementById('pdpSaleBanner');
-    if (noteEl && dateEl) {
-      if (OIL_SALE_ACTIVE) {
-        dateEl.textContent = formatArabicDate(new Date(window.OLIVE_OIL_SALE.saleEndsAt));
-        noteEl.style.display = '';
-      } else {
-        noteEl.style.display = 'none';
-      }
-    }
     if (bannerEl) bannerEl.style.display = OIL_SALE_ACTIVE ? '' : 'none';
   })();
 
